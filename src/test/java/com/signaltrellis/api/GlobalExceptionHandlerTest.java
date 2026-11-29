@@ -63,6 +63,21 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void duplicateEmailReturnsConflictWithoutEchoingSubmittedAddress() {
+        var request = new MockHttpServletRequest("POST", "/api/v1/auth/register");
+        var response = handler.handleDuplicateEmail(
+                new com.signaltrellis.identity.EmailAlreadyRegisteredException(), request
+        );
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("EMAIL_ALREADY_REGISTERED", body.code());
+        assertEquals("An account with this email already exists", body.message());
+        assertEquals("/api/v1/auth/register", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
