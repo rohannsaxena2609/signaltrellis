@@ -48,6 +48,21 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void missingDocumentReturnsNotFoundWithStableMessage() {
+        var request = new MockHttpServletRequest("GET", "/api/v1/documents/123");
+        var response = handler.handleDocumentNotFound(
+                new com.signaltrellis.capture.DocumentNotFoundException(), request
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("DOCUMENT_NOT_FOUND", body.code());
+        assertEquals("Document not found", body.message());
+        assertEquals("/api/v1/documents/123", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
