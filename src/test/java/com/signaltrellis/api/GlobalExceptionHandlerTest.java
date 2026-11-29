@@ -34,6 +34,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void ocrUnavailableReturnsServiceUnavailableWithoutChangingRequestPath() {
+        var request = new MockHttpServletRequest("POST", "/api/v1/documents");
+        var response = handler.handleOcrUnavailable(
+                new com.signaltrellis.capture.OcrUnavailableException(), request
+        );
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("OCR_UNAVAILABLE", body.code());
+        assertEquals("/api/v1/documents", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
