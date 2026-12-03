@@ -163,6 +163,18 @@ class SignalRuleEngineTest {
         assertEquals(("Overdue: " + "x".repeat(161)).substring(0, 160), candidate.title());
     }
 
+    @Test
+    void truncatesGeneratedMissedEventTitlesToTheSupportedLength() {
+        LifeEvent longTitle = event("x".repeat(161), TODAY.minusDays(1));
+
+        SignalCandidate candidate = engine.evaluate(
+                List.of(), List.of(), List.of(), List.of(longTitle), TODAY
+        ).get(0);
+
+        assertEquals(160, candidate.title().length());
+        assertEquals(("Scheduled event passed: " + "x".repeat(161)).substring(0, 160), candidate.title());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
