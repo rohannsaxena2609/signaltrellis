@@ -136,7 +136,7 @@ class SignalRuleEngineTest {
         ).get(0);
 
         assertEquals(160, candidate.title().length());
-        assertEquals("x".repeat(160), candidate.title());
+        assertEquals(("Due soon: " + "x".repeat(161)).substring(0, 160), candidate.title());
     }
 
     @Test
