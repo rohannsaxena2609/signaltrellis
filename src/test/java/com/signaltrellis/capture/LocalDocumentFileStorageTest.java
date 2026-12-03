@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LocalDocumentFileStorageTest {
 
@@ -52,4 +53,11 @@ class LocalDocumentFileStorageTest {
         assertFalse(Files.exists(temporaryDirectory.resolve(storageKey.toString())));
         assertDoesNotThrow(() -> storage.delete(storageKey));
     }
+    @Test
+    void openingAnUnknownStorageKeyReportsAMissingFile() {
+        LocalDocumentFileStorage storage = new LocalDocumentFileStorage(temporaryDirectory.toString());
+
+        assertThrows(java.nio.file.NoSuchFileException.class, () -> storage.open(UUID.randomUUID()));
+    }
+
 }
