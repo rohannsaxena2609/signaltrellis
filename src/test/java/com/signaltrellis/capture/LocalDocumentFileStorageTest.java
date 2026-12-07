@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LocalDocumentFileStorageTest {
 
@@ -58,6 +57,23 @@ class LocalDocumentFileStorageTest {
         LocalDocumentFileStorage storage = new LocalDocumentFileStorage(temporaryDirectory.toString());
 
         assertThrows(java.nio.file.NoSuchFileException.class, () -> storage.open(UUID.randomUUID()));
+    }
+
+    @Test
+    void replacingStoredContentKeepsOnlyTheLatestPayload() throws IOException {
+        LocalDocumentFileStorage storage = new LocalDocumentFileStorage(temporaryDirectory.toString());
+        UUID storageKey = UUID.randomUUID();
+
+        storage.store(storageKey, new byte[]{1, 2, 3});
+        storage.store(storageKey, new byte[]{4, 5});
+
+        try (InputStream stored = storage.open(storageKey)) {
+            assertArrayEquals(new byte[]{4, 5}, stored.readAllBytes());
+        }
+        try (Stream<Path> files = Files.list(temporaryDirectory)) {
+            assertEquals(List.of(storageKey.toString()),
+                    files.map(path -> path.getFileName().toString()).toList());
+        }
     }
 
 }
