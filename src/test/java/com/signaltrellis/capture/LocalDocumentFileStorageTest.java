@@ -76,4 +76,16 @@ class LocalDocumentFileStorageTest {
         }
     }
 
+    @Test
+    void storesAndOpensAnEmptyDocument() throws IOException {
+        LocalDocumentFileStorage storage = new LocalDocumentFileStorage(temporaryDirectory.toString());
+        UUID storageKey = UUID.randomUUID();
+
+        storage.store(storageKey, new byte[0]);
+
+        try (InputStream stored = storage.open(storageKey)) {
+            assertArrayEquals(new byte[0], stored.readAllBytes());
+        }
+    }
+
 }
