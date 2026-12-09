@@ -215,6 +215,22 @@ class SignalRuleEngineTest {
         assertEquals(2, cluster.evidence().size());
     }
 
+
+    @Test
+    void lowersCommitmentPriorityAfterTheSevenDayWindow() {
+        Commitment dueInSevenDays = commitment("Seven days", TODAY.plusDays(7));
+        Commitment dueInEightDays = commitment("Eight days", TODAY.plusDays(8));
+
+        List<SignalCandidate> candidates = engine.evaluate(
+                List.of(), List.of(dueInSevenDays, dueInEightDays), List.of(), List.of(), TODAY
+        );
+
+        assertEquals(SignalPriority.MEDIUM,
+                candidateFor(candidates, "commitment-due-soon:" + dueInSevenDays.getId()).priority());
+        assertEquals(SignalPriority.LOW,
+                candidateFor(candidates, "commitment-due-soon:" + dueInEightDays.getId()).priority());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
