@@ -175,6 +175,16 @@ class SignalRuleEngineTest {
         assertEquals(("Scheduled event passed: " + "x".repeat(161)).substring(0, 160), candidate.title());
     }
 
+
+    @Test
+    void returnsNoSignalsWhenThereIsNoSourceContext() {
+        List<SignalCandidate> candidates = engine.evaluate(
+                List.of(), List.of(), List.of(), List.of(), TODAY
+        );
+
+        assertTrue(candidates.isEmpty());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
