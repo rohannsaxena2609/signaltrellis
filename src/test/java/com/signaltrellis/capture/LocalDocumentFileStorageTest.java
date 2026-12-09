@@ -88,4 +88,15 @@ class LocalDocumentFileStorageTest {
         }
     }
 
+    @Test
+    void deletingAnUnknownStorageKeyIsSafe() throws IOException {
+        LocalDocumentFileStorage storage = new LocalDocumentFileStorage(temporaryDirectory.toString());
+
+        storage.delete(UUID.randomUUID());
+
+        try (Stream<Path> files = Files.list(temporaryDirectory)) {
+            assertEquals(0, files.count());
+        }
+    }
+
 }
