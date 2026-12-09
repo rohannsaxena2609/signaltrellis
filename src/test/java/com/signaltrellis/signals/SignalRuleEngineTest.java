@@ -185,6 +185,18 @@ class SignalRuleEngineTest {
         assertTrue(candidates.isEmpty());
     }
 
+
+    @Test
+    void doesNotCreatePaymentClusterForOneCommitment() {
+        Commitment onlyCommitment = commitment("Only one", TODAY.plusDays(3));
+
+        List<SignalCandidate> candidates = engine.evaluate(
+                List.of(), List.of(), List.of(onlyCommitment), List.of(), TODAY
+        );
+
+        assertTrue(candidates.stream().noneMatch(candidate -> candidate.type() == SignalType.PAYMENT_CLUSTER));
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
