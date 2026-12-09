@@ -197,6 +197,24 @@ class SignalRuleEngineTest {
         assertTrue(candidates.stream().noneMatch(candidate -> candidate.type() == SignalType.PAYMENT_CLUSTER));
     }
 
+
+    @Test
+    void groupsCommitmentsWithTheSameDueDateTogether() {
+        Commitment first = commitment("First payment", TODAY.plusDays(2));
+        Commitment second = commitment("Second payment", TODAY.plusDays(2));
+
+        List<SignalCandidate> candidates = engine.evaluate(
+                List.of(), List.of(), List.of(first, second), List.of(), TODAY
+        );
+
+        SignalCandidate cluster = candidates.stream()
+                .filter(candidate -> candidate.type() == SignalType.PAYMENT_CLUSTER)
+                .findFirst()
+                .orElseThrow();
+        assertEquals("2 commitments due close together", cluster.title());
+        assertEquals(2, cluster.evidence().size());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
