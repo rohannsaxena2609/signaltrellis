@@ -254,6 +254,18 @@ class SignalRuleEngineTest {
         assertEquals("Birthday — " + TODAY.plusDays(3), candidate.evidence().get(0).details());
     }
 
+    @Test
+    void doesNotReorderTheCallersCommitmentListWhenBuildingClusters() {
+        Commitment later = commitment("Later", TODAY.plusDays(4));
+        Commitment earlier = commitment("Earlier", TODAY.plusDays(1));
+        List<Commitment> commitments = new java.util.ArrayList<>(List.of(later, earlier));
+
+        engine.evaluate(List.of(), List.of(), commitments, List.of(), TODAY);
+
+        assertEquals(List.of(later.getId(), earlier.getId()),
+                commitments.stream().map(Commitment::getId).toList());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
