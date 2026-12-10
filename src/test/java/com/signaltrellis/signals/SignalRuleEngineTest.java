@@ -243,6 +243,17 @@ class SignalRuleEngineTest {
         assertEquals("Rent — 12500.50 INR", candidate.evidence().get(0).details());
     }
 
+    @Test
+    void includesEventDateInEvidenceDetails() {
+        LifeEvent birthday = event("Birthday", TODAY.plusDays(3));
+
+        SignalCandidate candidate = engine.evaluate(
+                List.of(), List.of(), List.of(), List.of(birthday), TODAY
+        ).get(0);
+
+        assertEquals("Birthday — " + TODAY.plusDays(3), candidate.evidence().get(0).details());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
