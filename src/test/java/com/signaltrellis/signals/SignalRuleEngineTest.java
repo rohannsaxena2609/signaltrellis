@@ -231,6 +231,18 @@ class SignalRuleEngineTest {
                 candidateFor(candidates, "commitment-due-soon:" + dueInEightDays.getId()).priority());
     }
 
+    @Test
+    void includesRecordedAmountAndCurrencyInCommitmentEvidence() {
+        Commitment payment = new Commitment(WORKSPACE_ID, null, "Rent", new java.math.BigDecimal("12500.50"),
+                "INR", TODAY.plusDays(2), null);
+
+        SignalCandidate candidate = engine.evaluate(
+                List.of(), List.of(payment), List.of(), List.of(), TODAY
+        ).get(0);
+
+        assertEquals("Rent — 12500.50 INR", candidate.evidence().get(0).details());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
