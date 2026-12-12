@@ -94,6 +94,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void unavailableAssistantReturnsServiceUnavailable() {
+        var request = new MockHttpServletRequest("POST", "/api/v1/assistant");
+        var response = handler.handleAssistantUnavailable(
+                new com.signaltrellis.assistant.AssistantUnavailableException("Provider unavailable"), request
+        );
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("ASSISTANT_UNAVAILABLE", body.code());
+        assertEquals("Provider unavailable", body.message());
+        assertEquals("/api/v1/assistant", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
