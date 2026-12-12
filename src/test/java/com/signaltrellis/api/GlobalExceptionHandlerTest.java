@@ -122,6 +122,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void missingSignalReturnsNotFoundWithStableCode() {
+        var request = new MockHttpServletRequest("GET", "/api/v1/signals/123");
+        var response = handler.handleSignalNotFound(
+                new com.signaltrellis.signals.SignalNotFoundException(), request
+        );
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("SIGNAL_NOT_FOUND", body.code());
+        assertEquals("Signal not found", body.message());
+        assertEquals("/api/v1/signals/123", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
