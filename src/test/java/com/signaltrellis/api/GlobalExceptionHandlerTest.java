@@ -108,6 +108,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void actionConflictReturnsConflictWithStableCode() {
+        var request = new MockHttpServletRequest("POST", "/api/v1/actions/123/approve");
+        var response = handler.handleActionConflict(
+                new com.signaltrellis.actions.ActionConflictException("Action is no longer pending"), request
+        );
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("ACTION_CONFLICT", body.code());
+        assertEquals("Action is no longer pending", body.message());
+        assertEquals("/api/v1/actions/123/approve", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
