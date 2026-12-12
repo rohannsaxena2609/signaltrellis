@@ -240,7 +240,7 @@ class SignalRuleEngineTest {
                 List.of(), List.of(payment), List.of(), List.of(), TODAY
         ).get(0);
 
-        assertEquals("Rent — 12500.50 INR", candidate.evidence().get(0).details());
+        assertEquals("Rent — 12500.50 INR", candidate.evidence().get(0).observedValue());
     }
 
     @Test
@@ -251,7 +251,7 @@ class SignalRuleEngineTest {
                 List.of(), List.of(), List.of(), List.of(birthday), TODAY
         ).get(0);
 
-        assertEquals("Birthday — " + TODAY.plusDays(3), candidate.evidence().get(0).details());
+        assertEquals("Birthday — " + TODAY.plusDays(3), candidate.evidence().get(0).observedValue());
     }
 
     @Test
