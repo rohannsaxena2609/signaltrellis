@@ -78,6 +78,22 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void invalidDocumentReturnsBadRequestWithValidationMessage() {
+        var request = new MockHttpServletRequest("POST", "/api/v1/documents");
+
+        var response = handler.handleInvalidDocument(
+                new com.signaltrellis.capture.InvalidDocumentException("Unsupported file type"), request
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        ApiError body = response.getBody();
+        assertNotNull(body);
+        assertEquals("INVALID_DOCUMENT_REQUEST", body.code());
+        assertEquals("Unsupported file type", body.message());
+        assertEquals("/api/v1/documents", body.path());
+    }
+
+    @Test
     void unexpectedErrorDoesNotExposeExceptionDetails() {
         var request = new MockHttpServletRequest("GET", "/api/v1/private");
 
