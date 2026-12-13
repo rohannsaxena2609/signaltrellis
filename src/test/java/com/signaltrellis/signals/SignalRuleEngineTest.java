@@ -266,6 +266,18 @@ class SignalRuleEngineTest {
                 commitments.stream().map(Commitment::getId).toList());
     }
 
+    @Test
+    void includesRecordedAmountAndCurrencyInOverdueCommitmentEvidence() {
+        Commitment overdue = new Commitment(WORKSPACE_ID, null, "Electricity", new java.math.BigDecimal("845.75"),
+                "INR", TODAY.minusDays(1), null);
+
+        SignalCandidate candidate = engine.evaluate(
+                List.of(overdue), List.of(), List.of(), List.of(), TODAY
+        ).get(0);
+
+        assertEquals("Electricity — 845.75 INR", candidate.evidence().get(0).observedValue());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
