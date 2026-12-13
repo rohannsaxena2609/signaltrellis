@@ -295,6 +295,18 @@ class SignalRuleEngineTest {
                 cluster.evidence().stream().map(SignalCandidate.EvidenceCandidate::commitmentId).toList());
     }
 
+    @Test
+    void keepsTheSourceEventIdInGeneratedEventEvidence() {
+        LifeEvent appointment = event("Dentist appointment", TODAY.plusDays(2));
+
+        SignalCandidate candidate = engine.evaluate(
+                List.of(), List.of(), List.of(), List.of(appointment), TODAY
+        ).get(0);
+
+        assertEquals(appointment.getId(), candidate.evidence().get(0).eventId());
+        assertEquals(null, candidate.evidence().get(0).commitmentId());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
