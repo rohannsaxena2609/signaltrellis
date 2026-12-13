@@ -278,6 +278,23 @@ class SignalRuleEngineTest {
         assertEquals("Electricity — 845.75 INR", candidate.evidence().get(0).observedValue());
     }
 
+    @Test
+    void ordersPaymentClusterEvidenceByDueDateRatherThanInputOrder() {
+        Commitment latest = commitment("Latest", TODAY.plusDays(5));
+        Commitment earliest = commitment("Earliest", TODAY.plusDays(1));
+        Commitment middle = commitment("Middle", TODAY.plusDays(3));
+
+        SignalCandidate cluster = engine.evaluate(
+                List.of(), List.of(), List.of(latest, earliest, middle), List.of(), TODAY
+        ).stream()
+                .filter(candidate -> candidate.type() == SignalType.PAYMENT_CLUSTER)
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(List.of(earliest.getId(), middle.getId(), latest.getId()),
+                cluster.evidence().stream().map(SignalCandidate.EvidenceCandidate::commitmentId).toList());
+    }
+
     private Commitment commitment(String title, LocalDate dueDate) {
         return new Commitment(WORKSPACE_ID, null, title, null, null, dueDate, null);
     }
